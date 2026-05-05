@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pekárna & Cukrárna | Wine Food The Italians Praha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #f5f0e8;
+  --warm-white: #faf8f4;
+  --gold: #c8965a;
+  --gold-light: #e8b87a;
+  --dark: #1a1410;
+  --dark-mid: #2d2318;
+  --brown: #6b4c35;
+  --text: #3a2e24;
+  --text-muted: #8a7a6a;
+  --accent: #d4763a;
+  --accent-soft: #e8c4a0;
+  --green: #4a6741;
+  --red-italian: #c0392b;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--dark);
+  color: var(--cream);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ─── CUSTOM CURSOR ─── */
+.cursor {
+  width: 12px; height: 12px;
+  background: var(--gold);
+  border-radius: 50%;
+  position: fixed;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform 0.15s ease, background 0.2s;
+  transform: translate(-50%, -50%);
+}
+.cursor-ring {
+  width: 40px; height: 40px;
+  border: 1.5px solid var(--gold);
+  border-radius: 50%;
+  position: fixed;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 9998;
+  transition: transform 0.35s ease, width 0.3s, height 0.3s, opacity 0.3s;
+  transform: translate(-50%, -50%);
+  opacity: 0.6;
+}
+body:hover .cursor { opacity: 1; }
+
+/* ─── PRELOADER ─── */
+#preloader {
+  position: fixed;
+  inset: 0;
+  background: var(--dark);
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+#preloader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.preloader-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  font-style: italic;
+  color: var(--gold);
+  letter-spacing: 0.05em;
+  opacity: 0;
+  animation: fadeInUp 0.8s ease 0.3s forwards;
+}
+.preloader-sub {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  opacity: 0;
+  animation: fadeInUp 0.8s ease 0.6s forwards;
+}
+.preloader-bar {
+  width: 200px;
+  height: 1px;
+  background: rgba(200,150,90,0.2);
+  position: relative;
+  overflow: hidden;
+  opacity: 0;
+  animation: fadeInUp 0.8s ease 0.9s forwards;
+}
+.preloader-bar::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  animation: barSlide 1.8s ease 1.2s forwards;
+}
+@keyframes barSlide {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+/* ─── NOISE OVERLAY ─── */
+.noise {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+/* ─── NAV ─── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 1.5rem 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background 0.4s, backdrop-filter 0.4s, padding 0.4s;
+}
+nav.scrolled {
+  background: rgba(20,14,8,0.85);
+  backdrop-filter: blur(20px);
+  padding: 1rem 3rem;
+  border-bottom: 1px solid rgba(200,150,90,0.15);
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 1.5rem;
+  color: var(--gold);
+  letter-spacing: 0.03em;
+  text-decoration: none;
+}
+.nav-logo span {
+  font-style: normal;
+  font-size: 0.7rem;
+  display: block;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: -2px;
+}
+.nav-links {
+  display: flex;
+  gap: 2.5rem;
+  list-style: none;
+}
+.nav-links a {
+  text-decoration: none;
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cream);
+  opacity: 0.7;
+  transition: opacity 0.3s, color 0.3s;
+  position: relative;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -3px; left: 0; right: 100%;
+  height: 1px;
+  background: var(--gold);
+  transition: right 0.3s;
+}
+.nav-links a:hover { opacity: 1; color: var(--gold); }
+.nav-links a:hover::after { right: 0; }
+
+/* Language switcher */
+.lang-switch {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.lang-btn {
+  background: none;
+  border: 1px solid rgba(200,150,90,0.3);
+  color: var(--cream);
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  padding: 0.3rem 0.6rem;
+  cursor: none;
+  transition: all 0.3s;
+  font-family: 'DM Sans', sans-serif;
+}
+.lang-btn:hover, .lang-btn.active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--dark);
+}
+
+/* Mobile nav */
+.burger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: none;
+  padding: 5px;
+}
+.burger span {
+  width: 24px; height: 1.5px;
+  background: var(--gold);
+  transition: all 0.3s;
+}
+
+/* ─── HERO ─── */
+#hero {
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--dark);
+}
+
+.hero-bg-gradient {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 60%, rgba(200,150,90,0.12) 0%, transparent 70%),
+              radial-gradient(ellipse 50% 80% at 80% 20%, rgba(212,118,58,0.08) 0%, transparent 60%),
+              radial-gradient(ellipse 60% 50% at 20% 80%, rgba(74,103,65,0.06) 0%, transparent 60%);
+}
+
+.hero-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0;
+  animation: particleFloat linear infinite;
+}
+
+.hero-content {
+  text-align: center;
+  position: relative;
+  z-index: 2;
+  padding: 2rem;
+}
+
+.hero-eyebrow {
+  font-size: 0.7rem;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 2rem;
+  opacity: 0;
+  animation: fadeInUp 1s ease 2.5s forwards;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+.hero-eyebrow::before, .hero-eyebrow::after {
+  content: '';
+  width: 40px; height: 1px;
+  background: var(--gold);
+  opacity: 0.5;
+}
+
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3.5rem, 10vw, 9rem);
+  font-style: italic;
+  line-height: 0.95;
+  color: var(--cream);
+  margin-bottom: 0.5rem;
+  overflow: hidden;
+}
+.hero-title-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(100%);
+  animation: wordReveal 1s cubic-bezier(0.2, 1, 0.3, 1) forwards;
+}
+.hero-title-word:nth-child(1) { animation-delay: 2.8s; }
+.hero-title-word:nth-child(2) { animation-delay: 3.0s; color: var(--gold); }
+.hero-title-word:nth-child(3) { animation-delay: 3.2s; }
+
+.hero-subtitle {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.2rem, 3vw, 2rem);
+  font-style: italic;
+  color: var(--gold-light);
+  margin: 1.5rem 0 3rem;
+  opacity: 0;
+  animation: fadeInUp 1s ease 3.5s forwards;
+}
+
+.hero-cta {
+  display: inline-flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  opacity: 0;
+  animation: fadeInUp 1s ease 3.8s forwards;
+}
+.btn-primary {
+  padding: 1rem 2.5rem;
+  background: linear-gradient(135deg, var(--gold), var(--accent));
+  color: var(--dark);
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  font-weight: 500;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: white;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 20px 40px rgba(200,150,90,0.4); }
+.btn-primary:hover::before { opacity: 0.1; }
+
+.btn-outline {
+  padding: 1rem 2.5rem;
+  border: 1px solid rgba(200,150,90,0.5);
+  color: var(--cream);
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: all 0.3s;
+  background: transparent;
+}
+.btn-outline:hover {
+  border-color: var(--gold);
+  background: rgba(200,150,90,0.1);
+  color: var(--gold);
+}
+
+.hero-scroll {
+  position: absolute;
+  bottom: 3rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  opacity: 0;
+  animation: fadeIn 1s ease 4.2s forwards;
+}
+.hero-scroll span {
+  font-size: 0.65rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.scroll-line {
+  width: 1px;
+  height: 50px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+  animation: scrollBounce 2s ease infinite;
+}
+@keyframes scrollBounce {
+  0%, 100% { transform: scaleY(1); transform-origin: top; }
+  50% { transform: scaleY(0.5); transform-origin: top; }
+}
+
+/* Floating items background effect */
+.hero-float-items {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.float-item {
+  position: absolute;
+  font-size: 4rem;
+  opacity: 0.04;
+  animation: floatItem linear infinite;
+}
+
+@keyframes floatItem {
+  0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.06; }
+  90% { opacity: 0.06; }
+  100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+}
+
+/* ─── SECTIONS BASE ─── */
+section {
+  position: relative;
+  overflow: hidden;
+}
+
+.section-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.section-label::before {
+  content: '';
+  width: 30px; height: 1px;
+  background: var(--gold);
+}
+
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1.1;
+  color: var(--cream);
+}
+.section-title em {
+  font-style: italic;
+  color: var(--gold);
+}
+
+/* ─── ABOUT / INTRO ─── */
+#about {
+  padding: 10rem 0;
+  background: var(--dark);
+}
+.about-inner {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 0 3rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8rem;
+  align-items: center;
+}
+.about-text { }
+.about-body {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+  line-height: 1.9;
+  color: rgba(245,240,232,0.75);
+  margin-top: 2rem;
+}
+.about-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  margin-top: 4rem;
+  padding-top: 3rem;
+  border-top: 1px solid rgba(200,150,90,0.2);
+}
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.5rem;
+  color: var(--gold);
+  display: block;
+}
+.stat-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
+.about-visual {
+  position: relative;
+}
+.about-img-frame {
+  width: 100%;
+  aspect-ratio: 3/4;
+  background: linear-gradient(135deg, rgba(200,150,90,0.15), rgba(74,103,65,0.1));
+  border: 1px solid rgba(200,150,90,0.2);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.about-img-frame::before {
+  content: '';
+  position: absolute;
+  inset: 20px;
+  border: 1px solid rgba(200,150,90,0.1);
+}
+.about-icon-display {
+  font-size: 8rem;
+  opacity: 0.5;
+  filter: grayscale(0.3);
+}
+.about-badge {
+  position: absolute;
+  bottom: -2rem;
+  right: -2rem;
+  width: 130px; height: 130px;
+  background: var(--gold);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--dark);
+  font-family: 'Playfair Display', serif;
+}
+.about-badge .year { font-size: 1.8rem; font-weight: 700; }
+.about-badge .since { font-size: 0.55rem; letter-spacing: 0.2em; text-transform: uppercase; }
+
+/* ─── ADVANTAGES ─── */
+#advantages {
+  padding: 10rem 0;
+  background: linear-gradient(180deg, var(--dark) 0%, var(--dark-mid) 100%);
+}
+.advantages-inner {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 0 3rem;
+}
+.advantages-header {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  margin-bottom: 6rem;
+  align-items: end;
+}
+.advantages-desc {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.2rem;
+  line-height: 1.8;
+  color: rgba(245,240,232,0.65);
+  align-self: end;
+}
+.advantages-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+.adv-card {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(200,150,90,0.08);
+  padding: 3.5rem 2.5rem;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.4s, background 0.4s;
+  cursor: none;
+}
+.adv-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(200,150,90,0.08), transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.adv-card:hover { transform: translateY(-4px); background: rgba(200,150,90,0.05); }
+.adv-card:hover::before { opacity: 1; }
+.adv-card:hover .adv-icon { transform: scale(1.1) rotate(-5deg); }
+
+.adv-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 5rem;
+  color: rgba(200,150,90,0.08);
+  position: absolute;
+  top: 1rem; right: 1.5rem;
+  line-height: 1;
+  user-select: none;
+}
+.adv-icon {
+  font-size: 2.5rem;
+  margin-bottom: 1.5rem;
+  display: block;
+  transition: transform 0.4s;
+}
+.adv-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem;
+  color: var(--cream);
+  margin-bottom: 1rem;
+}
+.adv-text {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+/* ─── SERVICES ─── */
+#services {
+  padding: 10rem 0;
+  background: var(--dark-mid);
+}
+.services-inner {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 0 3rem;
+}
+.services-header { text-align: center; margin-bottom: 6rem; }
+.services-header .section-label { justify-content: center; }
+.services-header .section-label::before { display: none; }
+.services-header .section-label::after {
+  content: '';
+  width: 30px; height: 1px;
+  background: var(--gold);
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 3rem;
+}
+.service-card {
+  position: relative;
+  overflow: hidden;
+  cursor: none;
+  group: true;
+}
+.service-card-inner {
+  background: rgba(255,255,255,0.025);
+  border: 1px solid rgba(200,150,90,0.12);
+  padding: 3.5rem;
+  height: 100%;
+  transition: border-color 0.4s, background 0.4s;
+  position: relative;
+}
+.service-card:hover .service-card-inner {
+  border-color: rgba(200,150,90,0.4);
+  background: rgba(200,150,90,0.04);
+}
+.service-icon {
+  width: 70px; height: 70px;
+  border: 1px solid rgba(200,150,90,0.3);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  margin-bottom: 2rem;
+  position: relative;
+  transition: border-color 0.4s, transform 0.4s;
+}
+.service-card:hover .service-icon {
+  border-color: var(--gold);
+  transform: rotate(15deg);
+}
+.service-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  color: var(--cream);
+  margin-bottom: 1rem;
+  transition: color 0.3s;
+}
+.service-card:hover .service-title { color: var(--gold); }
+.service-text {
+  font-size: 0.9rem;
+  line-height: 1.8;
+  color: var(--text-muted);
+  margin-bottom: 1.5rem;
+}
+.service-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.service-tag {
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid rgba(200,150,90,0.25);
+  color: var(--gold);
+}
+
+.service-accent {
+  position: absolute;
+  top: 0; right: 0;
+  width: 80px; height: 80px;
+  background: linear-gradient(135deg, rgba(200,150,90,0.2), transparent);
+  clip-path: polygon(100% 0, 0 0, 100% 100%);
+}
+
+/* ─── ASSORTMENT ─── */
+#assortment {
+  padding: 10rem 0;
+  background: var(--dark);
+}
+.assortment-inner {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 0 3rem;
+}
+.assortment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 4rem;
+}
+.assortment-desc {
+  max-width: 400px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+.product-card {
+  position: relative;
+  overflow: hidden;
+  cursor: none;
+  aspect-ratio: 3/4;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(200,150,90,0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 2rem;
+  transition: transform 0.5s cubic-bezier(0.2, 1, 0.3, 1);
+}
+.product-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(20,14,8,0.9) 0%, rgba(20,14,8,0.3) 50%, transparent 100%);
+  z-index: 1;
+}
+.product-emoji {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -65%);
+  font-size: 4.5rem;
+  transition: transform 0.5s cubic-bezier(0.2, 1, 0.3, 1), opacity 0.5s;
+  z-index: 0;
+}
+.product-card:hover { transform: translateY(-8px); }
+.product-card:hover .product-emoji {
+  transform: translate(-50%, -70%) scale(1.15);
+}
+.product-card:hover { border-color: rgba(200,150,90,0.4); }
+
+.product-info { position: relative; z-index: 2; text-align: center; width: 100%; }
+.product-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  color: var(--cream);
+  margin-bottom: 0.3rem;
+}
+.product-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+}
+.product-hover-line {
+  width: 0;
+  height: 1px;
+  background: var(--gold);
+  margin: 0.75rem auto 0;
+  transition: width 0.4s;
+}
+.product-card:hover .product-hover-line { width: 40px; }
+
+/* ─── CONTACT / MAP ─── */
+#contact {
+  padding: 10rem 0 0;
+  background: var(--dark-mid);
+}
+.contact-inner {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 0 3rem 6rem;
+}
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6rem;
+  align-items: start;
+  margin-bottom: 5rem;
+}
+.contact-info-item {
+  margin-bottom: 2.5rem;
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+.contact-info-icon {
+  width: 44px; height: 44px;
+  border: 1px solid rgba(200,150,90,0.3);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  transition: background 0.3s, border-color 0.3s;
+}
+.contact-info-item:hover .contact-info-icon {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.contact-info-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.3rem;
+}
+.contact-info-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem;
+  color: var(--cream);
+  line-height: 1.5;
+}
+.contact-info-value a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+.contact-info-value a:hover { color: var(--gold); }
+
+.hours-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.hour-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid rgba(200,150,90,0.1);
+  font-size: 0.85rem;
+}
+.hour-day { color: var(--text-muted); }
+.hour-time { color: var(--cream); }
+
+.map-wrapper {
+  width: 100%;
+  height: 500px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(200,150,90,0.15);
+}
+.map-wrapper iframe {
+  width: 100%; height: 100%;
+  border: none;
+  filter: grayscale(0.5) contrast(0.9);
+}
+.map-overlay-bar {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: linear-gradient(to right, var(--gold), var(--accent));
+  height: 4px;
+}
+
+/* ─── FOOTER ─── */
+footer {
+  background: var(--dark);
+  padding: 4rem 3rem 3rem;
+  border-top: 1px solid rgba(200,150,90,0.1);
+}
+.footer-inner {
+  max-width: 1300px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+.footer-logo {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 1.5rem;
+  color: var(--gold);
+}
+.footer-copy {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+}
+.footer-links {
+  display: flex;
+  gap: 2rem;
+  list-style: none;
+}
+.footer-links a {
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.3s;
+}
+.footer-links a:hover { color: var(--gold); }
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes wordReveal {
+  from { opacity: 0; transform: translateY(100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes particleFloat {
+  0% { transform: translateY(0) scale(0); opacity: 0; }
+  10% { opacity: 0.6; transform: scale(1); }
+  90% { opacity: 0.6; }
+  100% { transform: translateY(-100vh) scale(0.5); opacity: 0; }
+}
+
+/* Reveal on scroll */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.35s; }
+.reveal-delay-4 { transition-delay: 0.5s; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 1024px) {
+  .about-inner { grid-template-columns: 1fr; gap: 4rem; }
+  .advantages-header { grid-template-columns: 1fr; gap: 2rem; }
+  .advantages-grid { grid-template-columns: repeat(2, 1fr); }
+  .services-grid { grid-template-columns: 1fr; }
+  .products-grid { grid-template-columns: repeat(2, 1fr); }
+  .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
+}
+
+@media (max-width: 768px) {
+  nav { padding: 1.2rem 1.5rem; }
+  nav.scrolled { padding: 1rem 1.5rem; }
+  .nav-links { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: var(--dark); flex-direction: column; align-items: center; justify-content: center; gap: 2.5rem; z-index: 999; }
+  .nav-links.open { display: flex; }
+  .nav-links a { font-size: 1.2rem; opacity: 1; }
+  .burger { display: flex; z-index: 1001; }
+  .burger.open span:nth-child(1) { transform: rotate(45deg) translate(4px, 4px); }
+  .burger.open span:nth-child(2) { opacity: 0; }
+  .burger.open span:nth-child(3) { transform: rotate(-45deg) translate(4px, -4px); }
+
+  .about-inner, .advantages-inner, .services-inner, .assortment-inner, .contact-inner { padding: 0 1.5rem; }
+  #about, #advantages, #services, #assortment, #contact { padding: 6rem 0; }
+
+  .advantages-grid { grid-template-columns: 1fr; }
+  .products-grid { grid-template-columns: repeat(2, 1fr); }
+  .assortment-header { flex-direction: column; gap: 1rem; }
+
+  .about-badge { width: 100px; height: 100px; right: -0.5rem; bottom: -0.5rem; }
+  .about-badge .year { font-size: 1.4rem; }
+
+  footer { padding: 3rem 1.5rem; }
+  .footer-inner { flex-direction: column; text-align: center; }
+
+  .lang-switch { gap: 0.3rem; }
+  .lang-btn { padding: 0.25rem 0.5rem; font-size: 0.65rem; }
+
+  body { cursor: auto; }
+  .cursor, .cursor-ring { display: none; }
+
+  .hours-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  .products-grid { grid-template-columns: 1fr; }
+  .about-stats { grid-template-columns: 1fr; gap: 1.5rem; }
+  .hero-cta { flex-direction: column; align-items: center; }
+  .btn-primary, .btn-outline { width: 100%; text-align: center; }
+  .services-grid { gap: 1.5rem; }
+  .service-card-inner { padding: 2rem; }
+}
+
+/* Language hidden content */
+.lang-content { display: none; }
+.lang-content.active { display: block; }
+.lang-inline { display: none; }
+.lang-inline.active { display: inline; }
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- PRELOADER -->
+<div id="preloader">
+  <div class="preloader-logo">Wine Food</div>
+  <div class="preloader-sub">Pekárna & Cukrárna · Praha</div>
+  <div class="preloader-bar"></div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">
+    Wine Food
+    <span>The Italians · Praha</span>
+  </a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#about" data-cs="O nás" data-en="About" data-de="Über uns" data-ru="О нас">O nás</a></li>
+    <li><a href="#advantages" data-cs="Výhody" data-en="Why Us" data-de="Vorteile" data-ru="Преимущества">Výhody</a></li>
+    <li><a href="#services" data-cs="Služby" data-en="Services" data-de="Leistungen" data-ru="Услуги">Služby</a></li>
+    <li><a href="#assortment" data-cs="Sortiment" data-en="Menu" data-de="Sortiment" data-ru="Ассортимент">Sortiment</a></li>
+    <li><a href="#contact" data-cs="Kontakt" data-en="Contact" data-de="Kontakt" data-ru="Контакт">Kontakt</a></li>
+  </ul>
+  <div style="display:flex;gap:1rem;align-items:center;">
+    <div class="lang-switch">
+      <button class="lang-btn active" onclick="setLang('cs')">CS</button>
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('de')">DE</button>
+      <button class="lang-btn" onclick="setLang('ru')">RU</button>
+    </div>
+    <div class="burger" id="burger" onclick="toggleNav()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-gradient"></div>
+  <div class="hero-float-items" id="floatItems"></div>
+  <div class="hero-particles" id="particles"></div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <span class="lang-inline active" data-lang="cs">Pekárna & Cukrárna · Praha 5 Smíchov</span>
+      <span class="lang-inline" data-lang="en">Bakery & Patisserie · Praha 5 Smíchov</span>
+      <span class="lang-inline" data-lang="de">Bäckerei & Konditorei · Praha 5 Smíchov</span>
+      <span class="lang-inline" data-lang="ru">Пекарня & Кондитерская · Praha 5 Smíchov</span>
+    </div>
+    <h1 class="hero-title">
+      <span class="hero-title-word">Wine&nbsp;</span>
+      <span class="hero-title-word">Food&nbsp;</span>
+      <span class="hero-title-word">Praha</span>
+    </h1>
+    <p class="hero-subtitle">
+      <span class="lang-inline active" data-lang="cs">Pravá chuť Itálie v srdci Prahy od roku 2010</span>
+      <span class="lang-inline" data-lang="en">The true taste of Italy in the heart of Prague since 2010</span>
+      <span class="lang-inline" data-lang="de">Echter Geschmack Italiens im Herzen von Prag seit 2010</span>
+      <span class="lang-inline" data-lang="ru">Настоящий вкус Италии в сердце Праги с 2010 года</span>
+    </p>
+    <div class="hero-cta">
+      <a href="#assortment" class="btn-primary">
+        <span class="lang-inline active" data-lang="cs">Náš sortiment</span>
+        <span class="lang-inline" data-lang="en">Our menu</span>
+        <span class="lang-inline" data-lang="de">Sortiment</span>
+        <span class="lang-inline" data-lang="ru">Ассортимент</span>
+      </a>
+      <a href="#contact" class="btn-outline">
+        <span class="lang-inline active" data-lang="cs">Najít nás</span>
+        <span class="lang-inline" data-lang="en">Find us</span>
+        <span class="lang-inline" data-lang="de">Finden Sie uns</span>
+        <span class="lang-inline" data-lang="ru">Найти нас</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <span>scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-inner">
+    <div class="about-text reveal">
+      <div class="section-label">
+        <span class="lang-inline active" data-lang="cs">Naše příběh</span>
+        <span class="lang-inline" data-lang="en">Our Story</span>
+        <span class="lang-inline" data-lang="de">Unsere Geschichte</span>
+        <span class="lang-inline" data-lang="ru">Наша история</span>
+      </div>
+      <h2 class="section-title">
+        <span class="lang-inline active" data-lang="cs">Kde tradice<br><em>setkává se s vášní</em></span>
+        <span class="lang-inline" data-lang="en">Where tradition<br><em>meets passion</em></span>
+        <span class="lang-inline" data-lang="de">Wo Tradition<br><em>auf Leidenschaft trifft</em></span>
+        <span class="lang-inline" data-lang="ru">Где традиция<br><em>встречает страсть</em></span>
+      </h2>
+      <div class="about-body">
+        <span class="lang-inline active" data-lang="cs">Jsme místem, kde si kvalitní italskou gastronomii a víno užívají zákazníci, dodavatelé i zaměstnanci. Kavárna pro ten správný začátek dne, pekárna provoněná tradicí a cukrárna, kde každý dezert oslavuje domácí chutě. Obchod plný pečlivě vybraných italských delikates.</span>
+        <span class="lang-inline" data-lang="en">We are a place where customers, suppliers and employees enjoy quality Italian gastronomy and wine. A café for the right start to the day, a bakery steeped in tradition and a patisserie where every dessert celebrates homemade flavours. A shop full of carefully selected Italian delicacies.</span>
+        <span class="lang-inline" data-lang="de">Wir sind ein Ort, an dem Kunden, Lieferanten und Mitarbeiter die hochwertige italienische Gastronomie und Wein genießen. Ein Café für den richtigen Tagesbeginn, eine traditionelle Bäckerei und eine Konditorei, wo jedes Dessert hausgemachte Aromen feiert.</span>
+        <span class="lang-inline" data-lang="ru">Мы — место, где качественную итальянскую гастрономию и вино ценят покупатели, поставщики и сотрудники. Кафе для правильного начала дня, пекарня, пропитанная традицией, и кондитерская, где каждый десерт прославляет домашние вкусы.</span>
+      </div>
+      <div class="about-stats">
+        <div>
+          <span class="stat-num">2010</span>
+          <div class="stat-label">
+            <span class="lang-inline active" data-lang="cs">Rok otevření</span>
+            <span class="lang-inline" data-lang="en">Founded</span>
+            <span class="lang-inline" data-lang="de">Gegründet</span>
+            <span class="lang-inline" data-lang="ru">Основан</span>
+          </div>
+        </div>
+        <div>
+          <span class="stat-num">3+</span>
+          <div class="stat-label">
+            <span class="lang-inline active" data-lang="cs">Pobočky v Praze</span>
+            <span class="lang-inline" data-lang="en">Locations</span>
+            <span class="lang-inline" data-lang="de">Standorte</span>
+            <span class="lang-inline" data-lang="ru">Локации</span>
+          </div>
+        </div>
+        <div>
+          <span class="stat-num">7×</span>
+          <div class="stat-label">
+            <span class="lang-inline active" data-lang="cs">Otevřeno denně</span>
+            <span class="lang-inline" data-lang="en">Days open</span>
+            <span class="lang-inline" data-lang="de">Täglich geöffnet</span>
+            <span class="lang-inline" data-lang="ru">Дней в неделю</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="about-visual reveal reveal-delay-2">
+      <div class="about-img-frame">
+        <div class="about-icon-display">🥐🍰🍷</div>
+      </div>
+      <div class="about-badge">
+        <span class="year">15+</span>
+        <span class="since">
+          <span class="lang-inline active" data-lang="cs">let</span>
+          <span class="lang-inline" data-lang="en">years</span>
+          <span class="lang-inline" data-lang="de">Jahre</span>
+          <span class="lang-inline" data-lang="ru">лет</span>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ADVANTAGES -->
+<section id="advantages">
+  <div class="advantages-inner">
+    <div class="advantages-header reveal">
+      <div>
+        <div class="section-label">
+          <span class="lang-inline active" data-lang="cs">Proč my</span>
+          <span class="lang-inline" data-lang="en">Why choose us</span>
+          <span class="lang-inline" data-lang="de">Warum wir</span>
+          <span class="lang-inline" data-lang="ru">Почему мы</span>
+        </div>
+        <h2 class="section-title">
+          <span class="lang-inline active" data-lang="cs">Naše <em>přednosti</em></span>
+          <span class="lang-inline" data-lang="en">Our <em>advantages</em></span>
+          <span class="lang-inline" data-lang="de">Unsere <em>Vorteile</em></span>
+          <span class="lang-inline" data-lang="ru">Наши <em>преимущества</em></span>
+        </h2>
+      </div>
+      <div class="advantages-desc">
+        <span class="lang-inline active" data-lang="cs">Spojením prodejny s restaurací, kavárnou a pekárnou vznikl unikátní koncept, ve kterém to žije od rána do večera, sedm dní v týdnu.</span>
+        <span class="lang-inline" data-lang="en">Combining a shop with a restaurant, café and bakery created a unique concept that is alive from morning to evening, seven days a week.</span>
+        <span class="lang-inline" data-lang="de">Die Kombination aus Geschäft, Restaurant, Café und Bäckerei schuf ein einzigartiges Konzept, das morgens bis abends, sieben Tage die Woche lebt.</span>
+        <span class="lang-inline" data-lang="ru">Сочетание магазина с рестораном, кафе и пекарней создало уникальную концепцию, живущую с утра до вечера, семь дней в неделю.</span>
+      </div>
+    </div>
+    <div class="advantages-grid">
+      <div class="adv-card reveal">
+        <span class="adv-num">01</span>
+        <span class="adv-icon">🫒</span>
+        <div class="adv-title">
+          <span class="lang-inline active" data-lang="cs">Pravá italská kvalita</span>
+          <span class="lang-inline" data-lang="en">Authentic Italian quality</span>
+          <span class="lang-inline" data-lang="de">Echte italienische Qualität</span>
+          <span class="lang-inline" data-lang="ru">Настоящее итальянское качество</span>
+        </div>
+        <div class="adv-text">
+          <span class="lang-inline active" data-lang="cs">Produkty od italských výrobců, farmářů a vinařů. Každý kousek má svůj příběh.</span>
+          <span class="lang-inline" data-lang="en">Products from Italian producers, farmers and winemakers. Every piece has its story.</span>
+          <span class="lang-inline" data-lang="de">Produkte von italienischen Erzeugern, Landwirten und Winzern. Jedes Stück hat seine Geschichte.</span>
+          <span class="lang-inline" data-lang="ru">Продукты от итальянских производителей, фермеров и виноделов. У каждого кусочка есть своя история.</span>
+        </div>
+      </div>
+      <div class="adv-card reveal reveal-delay-1">
+        <span class="adv-num">02</span>
+        <span class="adv-icon">🥖</span>
+        <div class="adv-title">
+          <span class="lang-inline active" data-lang="cs">Vlastní výroba denně</span>
+          <span class="lang-inline" data-lang="en">Own production daily</span>
+          <span class="lang-inline" data-lang="de">Eigene tägliche Produktion</span>
+          <span class="lang-inline" data-lang="ru">Собственное производство ежедневно</span>
+        </div>
+        <div class="adv-text">
+          <span class="lang-inline active" data-lang="cs">Čerstvé pečivo, dezerty a panini připravujeme každý den přímo na místě.</span>
+          <span class="lang-inline" data-lang="en">Fresh bread, pastries and panini prepared on-site every single day.</span>
+          <span class="lang-inline" data-lang="de">Frisches Brot, Gebäck und Panini werden täglich direkt vor Ort zubereitet.</span>
+          <span class="lang-inline" data-lang="ru">Свежий хлеб, выпечка и панини готовятся на месте каждый день.</span>
+        </div>
+      </div>
+      <div class="adv-card reveal reveal-delay-2">
+        <span class="adv-num">03</span>
+        <span class="adv-icon">🍷</span>
+        <div class="adv-title">
+          <span class="lang-inline active" data-lang="cs">Výběr vín a delikates</span>
+          <span class="lang-inline" data-lang="en">Wine & delicacy selection</span>
+          <span class="lang-inline" data-lang="de">Wein- & Delikatessauswahl</span>
+          <span class="lang-inline" data-lang="ru">Выбор вин и деликатесов</span>
+        </div>
+        <div class="adv-text">
+          <span class="lang-inline active" data-lang="cs">Stovky vín, sýrů, šunek a salámů od pečlivě vybraných dodavatelů.</span>
+          <span class="lang-inline" data-lang="en">Hundreds of wines, cheeses, hams and salamis from carefully selected suppliers.</span>
+          <span class="lang-inline" data-lang="de">Hunderte Weine, Käsesorten, Schinken und Salami von sorgfältig ausgewählten Lieferanten.</span>
+          <span class="lang-inline" data-lang="ru">Сотни вин, сыров, ветчины и салями от тщательно отобранных поставщиков.</span>
+        </div>
+      </div>
+      <div class="adv-card reveal reveal-delay-1">
+        <span class="adv-num">04</span>
+        <span class="adv-icon">☕</span>
+        <div class="adv-title">
+          <span class="lang-inline active" data-lang="cs">Italská kavárna</span>
+          <span class="lang-inline" data-lang="en">Italian café experience</span>
+          <span class="lang-inline" data-lang="de">Italienisches Café-Erlebnis</span>
+          <span class="lang-inline" data-lang="ru">Итальянское кафе</span>
+        </div>
+        <div class="adv-text">
+          <span class="lang-inline active" data-lang="cs">Dobrá italská káva, čerstvá panina a přátelská atmosféra po celý den.</span>
+          <span class="lang-inline" data-lang="en">Great Italian coffee, fresh panini and a welcoming atmosphere all day long.</span>
+          <span class="lang-inline" data-lang="de">Guter italienischer Kaffee, frische Panini und eine freundliche Atmosphäre den ganzen Tag.</span>
+          <span class="lang-inline" data-lang="ru">Хороший итальянский кофе, свежие панини и дружелюбная атмосфера весь день.</span>
+        </div>
+      </div>
+      <div class="adv-card reveal reveal-delay-2">
+        <span class="adv-num">05</span>
+        <span class="adv-icon">🐟</span>
+        <div class="adv-title">
+          <span class="lang-inline active" data-lang="cs">Komplexní nabídka</span>
+          <span class="lang-inline" data-lang="en">Full range of goods</span>
+          <span class="lang-inline" data-lang="de">Vollständiges Angebot</span>
+          <span class="lang-inline" data-lang="ru">Полный ассортимент</span>
+        </div>
+        <div class="adv-text">
+          <span class="lang-inline active" data-lang="cs">Pekárna, cukrárna, rybárna, řeznictví, ovoce a zelenina — vše pod jednou střechou.</span>
+          <span class="lang-inline" data-lang="en">Bakery, patisserie, fishmonger, butchery, fruit and vegetables — all under one roof.</span>
+          <span class="lang-inline" data-lang="de">Bäckerei, Konditorei, Fischhandlung, Metzgerei, Obst und Gemüse — alles unter einem Dach.</span>
+          <span class="lang-inline" data-lang="ru">Пекарня, кондитерская, рыбный отдел, мясная лавка, фрукты и овощи — всё под одной крышей.</span>
+        </div>
+      </div>
+      <div class="adv-card reveal reveal-delay-3">
+        <span class="adv-num">06</span>
+        <span class="adv-icon">🎉</span>
+        <div class="adv-title">
+          <span class="lang-inline active" data-lang="cs">Soukromé akce</span>
+          <span class="lang-inline" data-lang="en">Private events</span>
+          <span class="lang-inline" data-lang="de">Private Veranstaltungen</span>
+          <span class="lang-inline" data-lang="ru">Частные мероприятия</span>
+        </div>
+        <div class="adv-text">
+          <span class="lang-inline active" data-lang="cs">Nádherně navržené prostory ideální pro soukromé oslavy a firemní akce.</span>
+          <span class="lang-inline" data-lang="en">Beautifully designed spaces ideal for private celebrations and corporate events.</span>
+          <span class="lang-inline" data-lang="de">Wunderschön gestaltete Räume, ideal für private Feiern und Firmenveranstaltungen.</span>
+          <span class="lang-inline" data-lang="ru">Красиво оформленные пространства, идеальные для частных торжеств и корпоративных мероприятий.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-inner">
+    <div class="services-header reveal">
+      <div class="section-label">
+        <span class="lang-inline active" data-lang="cs">Co nabízíme</span>
+        <span class="lang-inline" data-lang="en">What we offer</span>
+        <span class="lang-inline" data-lang="de">Was wir anbieten</span>
+        <span class="lang-inline" data-lang="ru">Что мы предлагаем</span>
+      </div>
+      <h2 class="section-title">
+        <span class="lang-inline active" data-lang="cs">Naše <em>služby</em></span>
+        <span class="lang-inline" data-lang="en">Our <em>services</em></span>
+        <span class="lang-inline" data-lang="de">Unsere <em>Leistungen</em></span>
+        <span class="lang-inline" data-lang="ru">Наши <em>услуги</em></span>
+      </h2>
+    </div>
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <div class="service-card-inner">
+          <div class="service-accent"></div>
+          <div class="service-icon">🥐</div>
+          <div class="service-title">
+            <span class="lang-inline active" data-lang="cs">Pekárna</span>
+            <span class="lang-inline" data-lang="en">Bakery</span>
+            <span class="lang-inline" data-lang="de">Bäckerei</span>
+            <span class="lang-inline" data-lang="ru">Пекарня</span>
+          </div>
+          <div class="service-text">
+            <span class="lang-inline active" data-lang="cs">Každý den čerstvě upečené italské pečivo, chleby, focaccia a cornetti přímo z naší pece. Vůně tradice od rána do večera.</span>
+            <span class="lang-inline" data-lang="en">Freshly baked Italian bread, focaccia and cornetti from our oven every single day. The scent of tradition from morning to evening.</span>
+            <span class="lang-inline" data-lang="de">Täglich frisch gebackenes italienisches Gebäck, Brot, Focaccia und Cornetti direkt aus unserem Ofen. Der Duft der Tradition von morgens bis abends.</span>
+            <span class="lang-inline" data-lang="ru">Каждый день свежевыпеченный итальянский хлеб, фокачча и корнетти прямо из нашей печи. Аромат традиции с утра до вечера.</span>
+          </div>
+          <div class="service-tags">
+            <span class="service-tag">Focaccia</span>
+            <span class="service-tag">Ciabatta</span>
+            <span class="service-tag">Cornetti</span>
+            <span class="service-tag">Panini</span>
+          </div>
+        </div>
+      </div>
+      <div class="service-card reveal reveal-delay-1">
+        <div class="service-card-inner">
+          <div class="service-accent"></div>
+          <div class="service-icon">🍰</div>
+          <div class="service-title">
+            <span class="lang-inline active" data-lang="cs">Cukrárna</span>
+            <span class="lang-inline" data-lang="en">Patisserie</span>
+            <span class="lang-inline" data-lang="de">Konditorei</span>
+            <span class="lang-inline" data-lang="ru">Кондитерская</span>
+          </div>
+          <div class="service-text">
+            <span class="lang-inline active" data-lang="cs">Dezerty od italských cukrářů — tiramisu, panna cotta, cannoli a sezónní speciality. Dokonalý sladký závěr každého dne.</span>
+            <span class="lang-inline" data-lang="en">Desserts from Italian confectioners — tiramisu, panna cotta, cannoli and seasonal specialities. The perfect sweet ending to every day.</span>
+            <span class="lang-inline" data-lang="de">Desserts von italienischen Konditoren — Tiramisu, Panna Cotta, Cannoli und saisonale Spezialitäten. Das perfekte süße Ende jeden Tages.</span>
+            <span class="lang-inline" data-lang="ru">Десерты от итальянских кондитеров — тирамису, панна котта, канноли и сезонные специалитеты. Идеальное сладкое завершение каждого дня.</span>
+          </div>
+          <div class="service-tags">
+            <span class="service-tag">Tiramisu</span>
+            <span class="service-tag">Panna Cotta</span>
+            <span class="service-tag">Cannoli</span>
+            <span class="service-tag">Dorty</span>
+          </div>
+        </div>
+      </div>
+      <div class="service-card reveal reveal-delay-2">
+        <div class="service-card-inner">
+          <div class="service-accent"></div>
+          <div class="service-icon">🍝</div>
+          <div class="service-title">
+            <span class="lang-inline active" data-lang="cs">Italská restaurace</span>
+            <span class="lang-inline" data-lang="en">Italian restaurant</span>
+            <span class="lang-inline" data-lang="de">Italienisches Restaurant</span>
+            <span class="lang-inline" data-lang="ru">Итальянский ресторан</span>
+          </div>
+          <div class="service-text">
+            <span class="lang-inline active" data-lang="cs">Tržnice — restaurace s typickou italskou atmosférou. Čerstvé těstoviny, ryby, mořské plody a pizza. Sommelier doporučí ideální víno.</span>
+            <span class="lang-inline" data-lang="en">Tržnice — restaurant with authentic Italian atmosphere. Fresh pasta, fish, seafood and pizza. Sommelier recommends the perfect wine pairing.</span>
+            <span class="lang-inline" data-lang="de">Tržnice — Restaurant mit typisch italienischer Atmosphäre. Frische Pasta, Fisch, Meeresfrüchte und Pizza. Der Sommelier empfiehlt den idealen Wein.</span>
+            <span class="lang-inline" data-lang="ru">Тржнице — ресторан с типичной итальянской атмосферой. Свежая паста, рыба, морепродукты и пицца. Сомелье порекомендует идеальное вино.</span>
+          </div>
+          <div class="service-tags">
+            <span class="service-tag">Pasta</span>
+            <span class="service-tag">Pesce</span>
+            <span class="service-tag">Pizza</span>
+            <span class="service-tag">Vino</span>
+          </div>
+        </div>
+      </div>
+      <div class="service-card reveal reveal-delay-3">
+        <div class="service-card-inner">
+          <div class="service-accent"></div>
+          <div class="service-icon">🛒</div>
+          <div class="service-title">
+            <span class="lang-inline active" data-lang="cs">Italský obchod</span>
+            <span class="lang-inline" data-lang="en">Italian food shop</span>
+            <span class="lang-inline" data-lang="de">Italienisches Lebensmittelgeschäft</span>
+            <span class="lang-inline" data-lang="ru">Итальянский магазин</span>
+          </div>
+          <div class="service-text">
+            <span class="lang-inline active" data-lang="cs">Stovky vín, olivové oleje, sýry, šunky, rybárna, řeznictví, ovoce a zelenina. Vše pečlivě vybrané přímo od italských výrobců. Také e-shop s doručením.</span>
+            <span class="lang-inline" data-lang="en">Hundreds of wines, olive oils, cheeses, hams, fish counter, butchery, fruit and vegetables. All carefully selected directly from Italian producers. Also an e-shop with delivery.</span>
+            <span class="lang-inline" data-lang="de">Hunderte von Weinen, Olivenölen, Käsesorten, Schinken, Fischtheke, Metzgerei, Obst und Gemüse. Alles sorgfältig direkt bei italienischen Erzeugern ausgewählt. Auch E-Shop mit Lieferung.</span>
+            <span class="lang-inline" data-lang="ru">Сотни вин, оливковых масел, сыров, ветчины, рыбный прилавок, мясной отдел, фрукты и овощи. Всё тщательно отобрано напрямую от итальянских производителей. Также интернет-магазин с доставкой.</span>
+          </div>
+          <div class="service-tags">
+            <span class="service-tag">Vino</span>
+            <span class="service-tag">Olio</span>
+            <span class="service-tag">Formaggio</span>
+            <span class="service-tag">E-shop</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ASSORTMENT -->
+<section id="assortment">
+  <div class="assortment-inner">
+    <div class="assortment-header reveal">
+      <div>
+        <div class="section-label">
+          <span class="lang-inline active" data-lang="cs">Co ochutnáte</span>
+          <span class="lang-inline" data-lang="en">What you'll taste</span>
+          <span class="lang-inline" data-lang="de">Was Sie kosten werden</span>
+          <span class="lang-inline" data-lang="ru">Что вы попробуете</span>
+        </div>
+        <h2 class="section-title">
+          <span class="lang-inline active" data-lang="cs">Náš <em>sortiment</em></span>
+          <span class="lang-inline" data-lang="en">Our <em>assortment</em></span>
+          <span class="lang-inline" data-lang="de">Unser <em>Sortiment</em></span>
+          <span class="lang-inline" data-lang="ru">Наш <em>ассортимент</em></span>
+        </h2>
+      </div>
+      <div class="assortment-desc">
+        <span class="lang-inline active" data-lang="cs">Italské lahůdky bez filtrů a bez kompromisů, vyrobené skutečnými lidmi. Kvalita začíná tam, kde končí přetvářka.</span>
+        <span class="lang-inline" data-lang="en">Italian delicacies without filters and without compromises, made by real people. Quality begins where pretence ends.</span>
+        <span class="lang-inline" data-lang="de">Italienische Delikatessen ohne Filter und ohne Kompromisse, von echten Menschen gemacht. Qualität beginnt dort, wo Verstellung endet.</span>
+        <span class="lang-inline" data-lang="ru">Итальянские деликатесы без фильтров и без компромиссов, сделанные настоящими людьми. Качество начинается там, где заканчивается притворство.</span>
+      </div>
+    </div>
+    <div class="products-grid">
+      <div class="product-card reveal">
+        <div class="product-emoji">🥐</div>
+        <div class="product-info">
+          <div class="product-name">
+            <span class="lang-inline active" data-lang="cs">Čerstvé pečivo</span>
+            <span class="lang-inline" data-lang="en">Fresh Pastries</span>
+            <span class="lang-inline" data-lang="de">Frisches Gebäck</span>
+            <span class="lang-inline" data-lang="ru">Свежая выпечка</span>
+          </div>
+          <div class="product-sub">Cornetti · Focaccia · Ciabatta</div>
+          <div class="product-hover-line"></div>
+        </div>
+      </div>
+      <div class="product-card reveal reveal-delay-1">
+        <div class="product-emoji">🍰</div>
+        <div class="product-info">
+          <div class="product-name">
+            <span class="lang-inline active" data-lang="cs">Dorty & dezerty</span>
+            <span class="lang-inline" data-lang="en">Cakes & Desserts</span>
+            <span class="lang-inline" data-lang="de">Torten & Desserts</span>
+            <span class="lang-inline" data-lang="ru">Торты & десерты</span>
+          </div>
+          <div class="product-sub">Tiramisu · Cannoli · Panna Cotta</div>
+          <div class="product-hover-line"></div>
+        </div>
+      </div>
+      <div class="product-card reveal reveal-delay-2">
+        <div class="product-emoji">🍷</div>
+        <div class="product-info">
+          <div class="product-name">
+            <span class="lang-inline active" data-lang="cs">Italská vína</span>
+            <span class="lang-inline" data-lang="en">Italian Wines</span>
+            <span class="lang-inline" data-lang="de">Italienische Weine</span>
+            <span class="lang-inline" data-lang="ru">Итальянские вина</span>
+          </div>
+          <div class="product-sub">Barolo · Chianti · Prosecco</div>
+          <div class="product-hover-line"></div>
+        </div>
+      </div>
+      <div class="product-card reveal reveal-delay-3">
+        <div class="product-emoji">🧀</div>
+        <div class="product-info">
+          <div class="product-name">
+            <span class="lang-inline active" data-lang="cs">Sýry & šunky</span>
+            <span class="lang-inline" data-lang="en">Cheeses & Hams</span>
+            <span class="lang-inline" data-lang="de">Käse & Schinken</span>
+            <span class="lang-inline" data-lang="ru">Сыры & ветчина</span>
+          </div>
+          <div class="product-sub">Parmigiano · Prosciutto · Pecorino</div>
+          <div class="product-hover-line"></div>
+        </div>
+      </div>
+      <div class="product-card reveal">
+        <div class="product-emoji">☕</div>
+        <div class="product-info">
+          <div class="product-name">
+            <span class="lang-inline active" data-lang="cs">Italská káva</span>
+            <span class="lang-inline" data-lang="en">Italian Coffee</span>
+            <span class="lang-inline" data-lang="de">Italienischer Kaffee</span>
+            <span class="lang-inline" data-lang="ru">Итальянский кофе</span>
+          </div>
+          <div class="product-sub">Espresso · Cappuccino · Latte</div>
+          <div class="product-hover-line"></div>
+        </div>
+      </div>
+      <div class="product-card reveal reveal-delay-1">
+        <div class="product-emoji">🫒</div>
+        <div class="product-info">
+          <div class="product-name">
+            <span class="lang-inline active" data-lang="cs">Olivové oleje</span>
+            <span class="lang-inline" data-lang="en">Olive Oils</span>
+            <span class="lang-inline" data-lang="de">Olivenöle</span>
+            <span class="lang-inline" data-lang="ru">Оливковые масла</span>
+          </div>
+          <div class="product-sub">Extra Vergine · Olio Novello</div>
+          <div class="product-hover-line"></div>
+        </div>
+      </div>
+      <div class="product-card reveal reveal-delay-2">
+        <div class="product-emoji">🐟</div>
+        <div class="product-info">
+          <div class="product-name">
+            <span class="lang-inline active" data-lang="cs">Rybárna</span>
+            <span class="lang-inline" data-lang="en">Fresh Fish</span>
+            <span class="lang-inline" data-lang="de">Fischtheke</span>
+            <span class="lang-inline" data-lang="ru">Рыбный отдел</span>
+          </div>
+          <div class="product-sub">Čerstvé ryby · Mořské plody</div>
+          <div class="product-hover-line"></div>
+        </div>
+      </div>
+      <div class="product-card reveal reveal-delay-3">
+        <div class="product-emoji">🥩</div>
+        <div class="product-info">
+          <div class="product-name">
+            <span class="lang-inline active" data-lang="cs">Řeznictví</span>
+            <span class="lang-inline" data-lang="en">Butchery</span>
+            <span class="lang-inline" data-lang="de">Metzgerei</span>
+            <span class="lang-inline" data-lang="ru">Мясной отдел</span>
+          </div>
+          <div class="product-sub">Italské uzeniny · Čerstvé maso</div>
+          <div class="product-hover-line"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="contact-grid">
+      <div class="reveal">
+        <div class="section-label">
+          <span class="lang-inline active" data-lang="cs">Navštivte nás</span>
+          <span class="lang-inline" data-lang="en">Visit us</span>
+          <span class="lang-inline" data-lang="de">Besuchen Sie uns</span>
+          <span class="lang-inline" data-lang="ru">Посетите нас</span>
+        </div>
+        <h2 class="section-title" style="margin-bottom:3rem;">
+          <span class="lang-inline active" data-lang="cs">Kde nás <em>najdete</em></span>
+          <span class="lang-inline" data-lang="en">Find <em>us here</em></span>
+          <span class="lang-inline" data-lang="de">Hier finden <em>Sie uns</em></span>
+          <span class="lang-inline" data-lang="ru">Где нас <em>найти</em></span>
+        </h2>
+        <div class="contact-info-item">
+          <div class="contact-info-icon">📍</div>
+          <div>
+            <div class="contact-info-label">
+              <span class="lang-inline active" data-lang="cs">Adresa (výrobna)</span>
+              <span class="lang-inline" data-lang="en">Address (production)</span>
+              <span class="lang-inline" data-lang="de">Adresse (Produktion)</span>
+              <span class="lang-inline" data-lang="ru">Адрес (производство)</span>
+            </div>
+            <div class="contact-info-value">Strakonická 948/1<br>150 00 Praha 5 – Smíchov</div>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-info-icon">📞</div>
+          <div>
+            <div class="contact-info-label">
+              <span class="lang-inline active" data-lang="cs">Telefon</span>
+              <span class="lang-inline" data-lang="en">Phone</span>
+              <span class="lang-inline" data-lang="de">Telefon</span>
+              <span class="lang-inline" data-lang="ru">Телефон</span>
+            </div>
+            <div class="contact-info-value">
+              <a href="tel:+420603214932">+420 603 214 932</a><br>
+              <a href="tel:+420733338650">+420 733 338 650</a>
+              <span style="font-size:0.8rem;color:var(--text-muted);display:block;">
+                (<span class="lang-inline active" data-lang="cs">restaurace</span>
+                <span class="lang-inline" data-lang="en">restaurant</span>
+                <span class="lang-inline" data-lang="de">Restaurant</span>
+                <span class="lang-inline" data-lang="ru">ресторан</span>)
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-info-icon">✉️</div>
+          <div>
+            <div class="contact-info-label">E-mail</div>
+            <div class="contact-info-value"><a href="mailto:info@theitalians.cz">info@theitalians.cz</a></div>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-info-icon">🌐</div>
+          <div>
+            <div class="contact-info-label">Website</div>
+            <div class="contact-info-value"><a href="https://www.theitalians.cz" target="_blank">www.theitalians.cz</a></div>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-info-icon">🕐</div>
+          <div style="width:100%;">
+            <div class="contact-info-label">
+              <span class="lang-inline active" data-lang="cs">Otevírací doba</span>
+              <span class="lang-inline" data-lang="en">Opening hours</span>
+              <span class="lang-inline" data-lang="de">Öffnungszeiten</span>
+              <span class="lang-inline" data-lang="ru">Часы работы</span>
+            </div>
+            <div class="hours-grid" style="margin-top:0.5rem;">
+              <div class="hour-row">
+                <span class="hour-day">
+                  <span class="lang-inline active" data-lang="cs">Po–Ne</span>
+                  <span class="lang-inline" data-lang="en">Mon–Sun</span>
+                  <span class="lang-inline" data-lang="de">Mo–So</span>
+                  <span class="lang-inline" data-lang="ru">Пн–Вс</span>
+                </span>
+                <span class="hour-time">9:00–21:00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal reveal-delay-2">
+        <div class="section-label">
+          <span class="lang-inline active" data-lang="cs">Pobočky</span>
+          <span class="lang-inline" data-lang="en">Locations</span>
+          <span class="lang-inline" data-lang="de">Standorte</span>
+          <span class="lang-inline" data-lang="ru">Локации</span>
+        </div>
+        <h3 class="section-title" style="font-size:1.8rem;margin-bottom:2rem;">
+          <span class="lang-inline active" data-lang="cs">Tři místa <em>pro vás</em></span>
+          <span class="lang-inline" data-lang="en">Three places <em>for you</em></span>
+          <span class="lang-inline" data-lang="de">Drei Orte <em>für Sie</em></span>
+          <span class="lang-inline" data-lang="ru">Три места <em>для вас</em></span>
+        </h3>
+        <div style="display:flex;flex-direction:column;gap:1.5rem;">
+          <div style="padding:1.5rem;border:1px solid rgba(200,150,90,0.2);background:rgba(255,255,255,0.02);">
+            <div style="color:var(--gold);font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;margin-bottom:0.5rem;">Smíchov — Hlavní prodejna</div>
+            <div style="color:var(--cream);font-family:'Cormorant Garamond',serif;font-size:1.1rem;">Strakonická 948/1, Praha 5</div>
+          </div>
+          <div style="padding:1.5rem;border:1px solid rgba(200,150,90,0.2);background:rgba(255,255,255,0.02);">
+            <div style="color:var(--gold);font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;margin-bottom:0.5rem;">Dejvice</div>
+            <div style="color:var(--cream);font-family:'Cormorant Garamond',serif;font-size:1.1rem;">Národní obrany 29, Praha 6</div>
+          </div>
+          <div style="padding:1.5rem;border:1px solid rgba(200,150,90,0.2);background:rgba(255,255,255,0.02);">
+            <div style="color:var(--gold);font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;margin-bottom:0.5rem;">Průhonice</div>
+            <div style="color:var(--cream);font-family:'Cormorant Garamond',serif;font-size:1.1rem;">Květnové náměstí 50 E, Průhonice</div>
+          </div>
+          <div style="padding:1.5rem;background:linear-gradient(135deg,rgba(200,150,90,0.15),rgba(212,118,58,0.1));border:1px solid rgba(200,150,90,0.3);">
+            <div style="color:var(--gold);font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;margin-bottom:0.5rem;">E-shop + Wolt</div>
+            <div style="color:var(--cream);font-family:'Cormorant Garamond',serif;font-size:1.1rem;">
+              <span class="lang-inline active" data-lang="cs">Rozvoz po Praze každý den</span>
+              <span class="lang-inline" data-lang="en">Delivery across Prague daily</span>
+              <span class="lang-inline" data-lang="de">Lieferung in ganz Prag täglich</span>
+              <span class="lang-inline" data-lang="ru">Доставка по Праге ежедневно</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- MAP -->
+  <div class="map-wrapper reveal">
+    <iframe
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2561.5!2d14.4102263!3d50.0630145!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b945b6354f9bf%3A0x3a2fd60224dc37a5!2sPek%C3%A1rna%20a%20cukr%C3%A1rna%20(v%C3%BDrobna)%20Wine%20Food!5e0!3m2!1scs!2scz!4v1700000000000!5m2!1scs!2scz"
+      allowfullscreen=""
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade">
+    </iframe>
+    <div class="map-overlay-bar"></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">Wine Food</div>
+    <ul class="footer-links">
+      <li><a href="https://www.theitalians.cz" target="_blank">theitalians.cz</a></li>
+      <li><a href="https://www.facebook.com/winefoodmarket" target="_blank">Facebook</a></li>
+      <li><a href="mailto:info@theitalians.cz">E-mail</a></li>
+    </ul>
+    <div class="footer-copy">© 2025 Wine Food The Italians · Praha</div>
+  </div>
+</footer>
+
+<script>
+// ─── PRELOADER ───
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('preloader').classList.add('hidden');
+    createParticles();
+    createFloatItems();
+  }, 3200);
+});
+
+// ─── CURSOR ───
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+if (cursor && ring) {
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+    setTimeout(() => {
+      ring.style.left = e.clientX + 'px';
+      ring.style.top = e.clientY + 'px';
+    }, 60);
+  });
+  document.querySelectorAll('a, button, .adv-card, .product-card, .service-card').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(2)';
+      ring.style.width = '60px';
+      ring.style.height = '60px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+      ring.style.width = '40px';
+      ring.style.height = '40px';
+    });
+  });
+}
+
+// ─── NAV SCROLL ───
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ─── MOBILE NAV ───
+function toggleNav() {
+  document.getElementById('navLinks').classList.toggle('open');
+  document.getElementById('burger').classList.toggle('open');
+}
+// Close nav on link click
+document.querySelectorAll('.nav-links a').forEach(a => {
+  a.addEventListener('click', () => {
+    document.getElementById('navLinks').classList.remove('open');
+    document.getElementById('burger').classList.remove('open');
+  });
+});
+
+// ─── LANGUAGE SWITCHER ───
+let currentLang = 'cs';
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.lang-btn[onclick="setLang('${lang}')"]`).classList.add('active');
+  document.querySelectorAll('.lang-inline').forEach(el => {
+    el.classList.toggle('active', el.dataset.lang === lang);
+  });
+  document.querySelectorAll('.nav-links a[data-' + lang + ']').forEach(a => {
+    a.textContent = a.getAttribute('data-' + lang);
+  });
+  document.documentElement.lang = lang;
+}
+
+// ─── SCROLL REVEAL ───
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ─── PARTICLES ───
+function createParticles() {
+  const container = document.getElementById('particles');
+  if (!container) return;
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 3 + 1;
+    p.style.cssText = `
+      width: ${size}px; height: ${size}px;
+      left: ${Math.random() * 100}%;
+      top: ${Math.random() * 100}%;
+      animation-duration: ${Math.random() * 10 + 8}s;
+      animation-delay: ${Math.random() * 8}s;
+    `;
+    container.appendChild(p);
+  }
+}
+
+// ─── FLOATING ITEMS ───
+function createFloatItems() {
+  const container = document.getElementById('floatItems');
+  if (!container) return;
+  const items = ['🥐','🍷','🍰','🫒','☕','🧀','🍝','🐟','🥩','🍕'];
+  for (let i = 0; i < 12; i++) {
+    const el = document.createElement('div');
+    el.className = 'float-item';
+    el.textContent = items[Math.floor(Math.random() * items.length)];
+    el.style.cssText = `
+      left: ${Math.random() * 90 + 5}%;
+      animation-duration: ${Math.random() * 20 + 15}s;
+      animation-delay: ${Math.random() * 15}s;
+      font-size: ${Math.random() * 3 + 2}rem;
+    `;
+    container.appendChild(el);
+  }
+}
+
+// ─── HERO PARALLAX ───
+window.addEventListener('scroll', () => {
+  const hero = document.getElementById('hero');
+  if (hero) {
+    const y = window.scrollY;
+    hero.querySelector('.hero-content').style.transform = `translateY(${y * 0.3}px)`;
+    hero.querySelector('.hero-bg-gradient').style.transform = `translateY(${y * 0.15}px)`;
+  }
+}, { passive: true });
+
+// ─── CARD TILT ───
+document.querySelectorAll('.product-card, .adv-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    card.style.transform = `perspective(800px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-8px)`;
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = '';
+  });
+});
+</script>
+</body>
+</html>
